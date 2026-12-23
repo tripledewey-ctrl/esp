@@ -1,0 +1,100 @@
+name: Flasher
+
+# Baut alle Projekte als fertige Module und veröffentlicht die Flash-Webseite auf GitHub Pages.
+# Einmalig nötig: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# Auf anderen Branches wird nur gebaut, die Seite liegt dann als Artefakt "flasher-seite" am Lauf.
+
+on:
+  push:
+    paths:
+      - "projects/**"
+      - "boards/boards.ini"
+      - "tools/flasher/**"
+      - "scripts/flasher.py"
+      - "docs/boards/fotos/**"
+      - ".github/workflows/flasher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      projekte: ${{ steps.liste.outputs.projekte }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tools/flasher/tests -v
+      - id: liste
+        run: echo "projekte=$(python3 scripts/flasher.py liste --json)" >> "$GITHUB_OUTPUT"
+
+  module:
+    name: Modul ${{ matrix.projekt }}
+    needs: liste
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        projekt: ${{ fromJSON(needs.liste.outputs.projekte) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: pio-${{ runner.os }}-${{ hashFiles('boards/boards.ini') }}
+      - run: pip install platformio
+      - run: python3 scripts/flasher.py bauen seite ${{ matrix.projekt }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modul-${{ matrix.projekt }}
+          path: seite
+
+  seite:
+    name: Webseite
+    needs: module
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: modul-*
+          path: seite
+          merge-multiple: true
+      - run: python3 scripts/flasher.py seite seite
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flasher-seite
+          path: seite
+
+  veroeffentlichen:
+    name: Veröffentlichen
+    if: github.ref == 'refs/heads/main'
+    needs: seite
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: flasher-seite
+          path: seite
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: seite
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - if: failure()
+        run: echo "::error::GitHub Pages ist vermutlich nicht aktiviert. Settings -> Pages -> Source auf 'GitHub Actions' stellen und den Lauf neu starten."

@@ -24,6 +24,7 @@ Dieses Repo ist die Wissensbasis für ESP-Boards, PlatformIO und WLED. Antworten
 | CI                             | `.github/workflows/build.yml`                                        |
 | Konsistenzprüfung              | `scripts/check-docs.py`                                              |
 | WLAN-Analyse-Modul             | Anleitung `docs/06-wlan-analyse.md`, Firmware `projects/wlan-sonde`, Auswertung `tools/wlan-analyse` (Python, Tests in `tests/`) |
+| Flash-Webseite und -Menü       | Anleitung `docs/07-flashen.md`, `scripts/flasher.py`, Katalog `tools/flasher/katalog.json`, `.github/workflows/flasher.yml` |
 | GitHub-Wiki                    | wird aus den Dateien oben erzeugt: `scripts/build-wiki.py`, veröffentlicht von `.github/workflows/wiki.yml` |
 
 ## 1. Fragen beantworten
@@ -61,7 +62,8 @@ Eingaben klären: genaue Board-Bezeichnung und Version, Chip/Modul (Aufdruck ode
    Chip/Flash/PSRAM nehmen und das auf der Board-Seite begründen.
 7. **Projekte:** Wo sinnvoll, `[env:<name>]` in die Projekte eintragen (mindestens `_template`).
    Ein Board mit Spezialhardware bekommt ein eigenes Demo-Projekt unter `projects/`.
-   Neue Projekte gehören in die `matrix.project`-Liste der CI.
+   Neue Projekte gehören in die `matrix.project`-Liste der CI, neue Projekte, Boards und Envs in
+   `tools/flasher/katalog.json`.
 8. **WLED** (wenn LED-tauglich): Env in `wled/platformio_override.ini` ergänzen, auf einer
    passenden WLED-Basis aufbauen und in `default_envs` sowie in der CI-Liste `matrix.env` eintragen.
 9. **Prüfen** (siehe unten).
@@ -73,7 +75,7 @@ Eingaben klären: genaue Board-Bezeichnung und Version, Chip/Modul (Aufdruck ode
 | Neue WLED-Version            | Tags prüfen: `git ls-remote --tags https://github.com/wled/WLED.git`. Dann `WLED_VERSION` in `scripts/wled-build.sh` ändern, den Text „Getestet mit WLED …“ in `wled/platformio_override.ini` anpassen und Versionsangaben in `wled/README.md`, `docs/03-wled.md` und `.github/workflows/build.yml` (Cache-Key hängt am Skript) aktualisieren. Prüfen, ob die Basis-Envs (`env:esp32dev`, `env:nodemcuv2`, `env:esp32s3_4M_qspi`) und Flags (`DATA_PINS`, `PIXEL_COUNTS` …) im neuen `platformio.ini` bzw. `platformio_override.sample.ini` noch existieren. |
 | Neue PlatformIO-Plattform    | `platform = espressif32@…` / `espressif8266@…` in `boards/boards.ini`, danach alle Projekte bauen |
 | Korrektur an einem Board     | Board-Seite **und** JSON-Spec ändern, Bild neu erzeugen                           |
-| Neues Projekt                | `./scripts/new-project.sh <name>`, README im Projekt, Tabelle in `docs/04-eigene-projekte.md`, CI-Liste |
+| Neues Projekt                | `./scripts/new-project.sh <name>`, README im Projekt, Tabelle in `docs/04-eigene-projekte.md`, CI-Liste, `tools/flasher/katalog.json` |
 | Datenformat der WLAN-Analyse | `messungAlsJson()`/`messungAusJson()` in `projects/wlan-sonde/src/messung.cpp`, `messung_aus_dict()` in `tools/wlan-analyse/wlan_analyse/daten.py`, Testzeilen `FIRMWARE_*` in `tools/wlan-analyse/tests/test_wlan_analyse.py` und Tabelle „Datenformat“ in `docs/06-wlan-analyse.md` **immer gemeinsam** ändern |
 | Bewertungsgrenzen (dBm)      | `STUFEN`/`ZIEL_DBM` in `tools/wlan-analyse/wlan_analyse/__init__.py`, `rssiBewertung()`/`farbe()` in der Firmware, Tabellen in `docs/06-wlan-analyse.md` und `projects/wlan-matrix/README.md` |
 | Beispieldaten der Analyse    | `python3 tools/wlan-analyse/beispiel/erzeugen.py` ausführen und das Ergebnis mit einchecken (die CI vergleicht) |

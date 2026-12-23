@@ -96,4 +96,5 @@ frisch ausgecheckt und in der CI, aber natürlich ohne gültiges WLAN.
 
 Vor dem Commit `./scripts/build-all.sh` ausführen. Die GitHub-Action
 (`.github/workflows/build.yml`) baut bei jedem Push alle Projekte. Ein neues
-Projekt in die `matrix.project`-Liste der Action aufnehmen.
+Projekt in die `matrix.project`-Liste der Action und in `tools/flasher/katalog.json`
+aufnehmen ([07 – Einfach flashen](07-flashen.md)).
