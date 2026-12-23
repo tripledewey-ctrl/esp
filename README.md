@@ -15,6 +15,10 @@ cd projects/blink
 pio run -e esp32dev -t upload -t monitor   # ESP8266: -e nodemcuv2 oder -e d1mini
 ```
 
+**Einfach flashen, ohne Installation:** Board anschließen und die
+[Flash-Webseite](https://tripledewey-ctrl.github.io/esp/) in Chrome oder Edge öffnen, oder am PC
+`python3 scripts/flasher.py` starten. Anleitung und einmalige Einrichtung: [docs/07-flashen.md](docs/07-flashen.md).
+
 ## Inhalt
 
 ```
@@ -32,6 +36,7 @@ esp/
 │   ├── wlan-matrix/          WLAN-Signalstärke + Mesh-Knoten auf LED-Matrix, Webserver
 │   └── wlan-sonde/           WLAN-Analyse: Sonde / Begehung / Zentrale mit Gebäude-Übersicht
 ├── tools/
+│   ├── flasher/              Flash-Webseite: Katalog der Boards und Projekte
 │   └── wlan-analyse/         PC-Auswertung: FRITZ!-Mesh + Messungen -> Bericht mit Lageplan
 ├── wled/
 │   ├── README.md             WLED installieren, verdrahten, sichern
@@ -53,6 +58,7 @@ esp/
 | 4   | [Eigene Projekte](docs/04-eigene-projekte.md)          | Struktur, neues Projekt, `platformio.ini`       |
 | 5   | [Fehlerbehebung](docs/05-fehlerbehebung.md)            | Typische Fehler und Lösungen                    |
 | 6   | [WLAN-Analyse](docs/06-wlan-analyse.md)                | FRITZ!-Mesh über mehrere Gebäude messen und auswerten |
+| 7   | [Einfach flashen](docs/07-flashen.md)                  | Webseite und Menü zum Flashen fertiger Projekte |
 
 ## Unterstützte Boards
 
@@ -97,6 +103,7 @@ cd tools/wlan-analyse && python3 -m wlan_analyse demo --oeffnen    # Beispielber
 | `scripts/build-all.sh [projekt …]`       | Alle (oder bestimmte) Projekte für alle Boards bauen       |
 | `scripts/wled-build.sh [env …]`          | Eigene WLED-Firmware aus `wled/platformio_override.ini`    |
 | `scripts/wled-backup.sh <host> …`        | `cfg.json` + `presets.json` von WLED-Geräten sichern       |
+| `scripts/flasher.py`                     | Menü: Board und Projekt wählen, bauen, flashen             |
 | `scripts/flash.sh <datei.bin> [port]`    | Fertige Firmware per USB (esptool) flashen                 |
 | `scripts/board-image.py <spec.json>`     | Board-Abbildung (SVG) aus Pinbelegung erzeugen             |
 | `scripts/check-docs.py`                  | Doku prüfen: Links, Board-Übersicht, Bilder, CI-Liste      |

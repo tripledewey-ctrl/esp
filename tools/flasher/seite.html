@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP-Flasher</title>
+<script type="module" src="esp-web-tools/install-button.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f5;--karte:#fff;--text:#17211d;--leise:#586660;--rand:#cfd8d3;--akzent:#0b6b4f;--auf-akzent:#fff;--warn:#fff3d6}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--karte:#1b2420;--text:#e8efeb;--leise:#a0afa8;--rand:#35423c;--akzent:#5fd0a5;--auf-akzent:#0c1f18;--warn:#3b3015}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:62rem;margin:0 auto;padding:2rem 1rem 4rem}
+h1{margin:0;font-size:1.9rem}h2{margin:2.2rem 0 .8rem;font-size:1.2rem}
+p{margin:.3rem 0}.leise{color:var(--leise)}
+.raster{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr))}
+.projekte{grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))}
+.karte{display:flex;flex-direction:column;gap:.15rem;text-align:left;font:inherit;color:inherit;background:var(--karte);border:2px solid var(--rand);border-radius:.6rem;padding:.8rem;cursor:pointer}
+.karte:hover{border-color:var(--leise)}
+.karte[aria-pressed=true]{border-color:var(--akzent)}
+.karte:focus-visible,.los:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+.karte img{width:100%;height:8rem;object-fit:contain;background:#fff;border-radius:.3rem;margin-bottom:.4rem}
+.karte small{color:var(--leise)}
+.warn{background:var(--warn);border-radius:.6rem;padding:.8rem 1rem;margin-top:1.2rem}
+#flashen{background:var(--karte);border:2px solid var(--akzent);border-radius:.6rem;padding:1rem;margin-top:2.2rem}
+#flashen h2{margin-top:0}
+.los{font:inherit;font-weight:600;background:var(--akzent);color:var(--auf-akzent);border:0;border-radius:.5rem;padding:.75rem 1.4rem;margin:.8rem 0;cursor:pointer}
+footer{margin-top:3rem;font-size:.9rem}a{color:var(--akzent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>ESP-Flasher</h1>
+<p class="leise">Board per USB-Datenkabel anschließen, Projekt wählen, flashen.</p>
+<p id="browser" class="warn" hidden>Dieser Browser kann keine Boards flashen. Bitte Chrome oder Edge am PC verwenden.</p>
+
+<h2 id="t1">1. Board wählen</h2>
+<div id="boards" class="raster" role="group" aria-labelledby="t1"></div>
+
+<section id="schritt2" hidden>
+<h2 id="t2">2. Projekt wählen</h2>
+<div id="projekte" class="raster projekte" role="group" aria-labelledby="t2"></div>
+</section>
+
+<section id="flashen" aria-live="polite" hidden>
+<h2>3. <span id="titel"></span></h2>
+<p id="hinweis"></p>
+<div id="knopf"></div>
+<p><strong>Danach:</strong> <span id="danach"></span></p>
+<p class="leise">Verbindung klappt nicht? Taste BOOT (bzw. FLASH) halten, RESET kurz drücken, BOOT loslassen und erneut verbinden. Das Flashen ersetzt die Firmware auf dem Board.</p>
+</section>
+
+<footer class="leise">Stand: __STAND__. Projekte mit eigenen Zugangsdaten (Webserver, MQTT-Sensor) flasht das <a href="https://github.com/tripledewey-ctrl/esp/blob/main/docs/07-flashen.md">Menü am PC</a>. <a href="https://github.com/tripledewey-ctrl/esp">Quellcode</a></footer>
+</main>
+<script id="daten" type="application/json">__DATEN__</script>
+<script>
+const boards = JSON.parse(document.getElementById('daten').textContent);
+const $ = id => document.getElementById(id);
+function el(tag, text, klasse) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (klasse) e.className = klasse;
+  return e;
+}
+function karte(ziel, klick) {
+  const k = el('button', '', 'karte');
+  k.type = 'button';
+  k.setAttribute('aria-pressed', 'false');
+  k.onclick = () => {
+    for (const n of ziel.children) n.setAttribute('aria-pressed', String(n === k));
+    klick();
+  };
+  ziel.append(k);
+  return k;
+}
+for (const b of boards) {
+  const k = karte($('boards'), () => zeigeProjekte(b));
+  if (b.foto) { const i = el('img'); i.src = 'fotos/' + b.foto; i.alt = ''; k.append(i); }
+  k.append(el('strong', b.name), el('small', b.erkennen));
+  if (b.display) k.append(el('small', 'Display: ' + b.display));
+}
+function zeigeProjekte(b) {
+  $('projekte').replaceChildren();
+  $('flashen').hidden = true;
+  $('schritt2').hidden = false;
+  for (const m of b.module) {
+    const k = karte($('projekte'), () => zeigeFlashen(b, m));
+    k.append(el('strong', m.titel), el('span', m.text));
+    if (m.hinweis) k.append(el('small', m.hinweis));
+  }
+  $('schritt2').scrollIntoView({block: 'nearest'});
+}
+function zeigeFlashen(b, m) {
+  $('titel').textContent = m.titel + ' auf ' + b.name + ' flashen';
+  $('hinweis').textContent = m.hinweis;
+  $('danach').textContent = m.danach;
+  const install = el('esp-web-install-button');
+  install.setAttribute('manifest', m.manifest);
+  const los = el('button', 'Verbinden und flashen', 'los');
+  los.slot = 'activate';
+  const nein = el('span', 'Dieser Browser wird nicht unterstützt.');
+  nein.slot = 'unsupported';
+  const https = el('span', 'Flashen geht nur über HTTPS oder localhost.');
+  https.slot = 'not-allowed';
+  install.append(los, nein, https);
+  $('knopf').replaceChildren(install);
+  $('flashen').hidden = false;
+  $('flashen').scrollIntoView({block: 'nearest'});
+}
+customElements.whenDefined('esp-web-install-button').then(k => { $('browser').hidden = k.isSupported; });
+</script>
+</body>
+</html>

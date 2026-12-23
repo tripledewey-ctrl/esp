@@ -1,0 +1,160 @@
+{
+  "boards": [
+    {
+      "id": "esp32c3-oled",
+      "name": "ESP32-C3 mit 0,42″-OLED",
+      "erkennen": "lila, USB-C, winziges Display",
+      "display": "OLED 72×40 (eingebaut)",
+      "chip": "ESP32-C3",
+      "foto": "esp32-c3-oled-042.jpg",
+      "envs": [["esp32c3_oled"]]
+    },
+    {
+      "id": "heltec",
+      "name": "Heltec WiFi Kit 8",
+      "erkennen": "lang und schmal, Micro-USB",
+      "display": "OLED 128×32 (eingebaut)",
+      "chip": "ESP8266",
+      "foto": "heltec-wifi-kit-8.jpg",
+      "envs": [["heltec_wifi_kit_8"]]
+    },
+    {
+      "id": "s3-matrix",
+      "name": "Waveshare ESP32-S3-Matrix",
+      "erkennen": "8×8-LED-Feld, USB-C",
+      "display": "LED-Matrix 8×8 (eingebaut)",
+      "chip": "ESP32-S3",
+      "foto": "waveshare-esp32-s3-matrix.jpg",
+      "envs": [["waveshare_s3_matrix"]]
+    },
+    {
+      "id": "doit",
+      "name": "DOIT ESP32 DevKit V1",
+      "erkennen": "30 Pins, Aufdruck HW-463",
+      "display": "extern anschließbar",
+      "chip": "ESP32",
+      "foto": "doit-esp32-devkit-v1.jpg",
+      "envs": [["doit_devkit_v1", "esp32dev"], ["doit_devkit_v1_oled"], ["esp32dev_matrix"]]
+    },
+    {
+      "id": "esp32",
+      "name": "ESP32-DevKitC",
+      "erkennen": "38 Pins, G23/G22/CMD",
+      "display": "extern anschließbar",
+      "chip": "ESP32",
+      "foto": "esp32-devkitc.jpg",
+      "envs": [["esp32dev"], ["esp32dev_matrix"]]
+    },
+    {
+      "id": "nodemcu",
+      "name": "NodeMCU V2",
+      "erkennen": "Pins D0–D8, Taste FLASH",
+      "display": "extern anschließbar",
+      "chip": "ESP8266",
+      "foto": "nodemcu-v2.jpg",
+      "envs": [["nodemcuv2"]]
+    },
+    {
+      "id": "d1mini",
+      "name": "Wemos/LOLIN D1 mini",
+      "erkennen": "klein, 2×8 Pins",
+      "display": "",
+      "chip": "ESP8266",
+      "envs": [["d1mini"]]
+    },
+    {
+      "id": "esp32s3",
+      "name": "ESP32-S3-DevKitC-1",
+      "erkennen": "S3-Board ohne LED-Feld",
+      "display": "extern anschließbar",
+      "chip": "ESP32-S3",
+      "envs": [["esp32s3"]]
+    },
+    {
+      "id": "esp32c3",
+      "name": "ESP32-C3 (DevKitM-1, Super Mini)",
+      "erkennen": "C3-Board ohne Display",
+      "display": "",
+      "chip": "ESP32-C3",
+      "envs": [["esp32c3"]]
+    }
+  ],
+  "projekte": [
+    {
+      "id": "oled-demo",
+      "titel": "OLED-Test",
+      "text": "Zeigt Rahmentest, Chip-Infos, WLAN-Scan und Laufzeit auf dem Display.",
+      "danach": "Das Display zeigt zuerst einen Rahmen, danach wechseln die Seiten alle 3 Sekunden.",
+      "web": true,
+      "hinweise": {
+        "doit_devkit_v1": "Externes 0,96″-OLED (SSD1306, 128×64): SDA an GPIO21, SCL an GPIO22.",
+        "nodemcuv2": "Externes 0,96″-OLED (SSD1306, 128×64): SDA an D2, SCL an D1."
+      }
+    },
+    {
+      "id": "matrix-demo",
+      "titel": "Matrix-Test",
+      "text": "Pixel- und Farbtest sowie Effekte auf der 8×8-LED-Matrix.",
+      "danach": "Die Matrix startet sofort mit dem Farbtest.",
+      "web": true,
+      "hinweise": {
+        "esp32dev": "Externe 8×8-WS2812-Matrix: Datenleitung an GPIO16."
+      }
+    },
+    {
+      "id": "wlan-matrix",
+      "titel": "WLAN-Matrix",
+      "text": "Zeigt WLAN-Signalstärke und Mesh-Knoten auf der LED-Matrix, mit Weboberfläche.",
+      "danach": "Mit dem WLAN „ESP32-WLAN-Matrix“ (Passwort 12345678) verbinden und dort das eigene WLAN eintragen.",
+      "web": true,
+      "hinweise": {
+        "esp32dev": "Externe 8×8-WS2812B-Matrix: Datenleitung an GPIO13.",
+        "esp32s3": "Externe 8×8-WS2812B-Matrix: Datenleitung an GPIO13."
+      }
+    },
+    {
+      "id": "wlan-sonde",
+      "titel": "WLAN-Sonde",
+      "text": "Messgerät der WLAN-Analyse: feste Sonde, Begehung oder Zentrale.",
+      "danach": "Mit dem WLAN „WLAN-Sonde-XXXX“ (Passwort 12345678) verbinden und dort das eigene WLAN und die Rolle eintragen.",
+      "web": true,
+      "hinweise": {
+        "waveshare_s3_matrix": "Als Zentrale mit Gebäude-Übersicht voreingestellt.",
+        "esp32c3_oled": "Für die Begehung voreingestellt, Anzeige auf dem Display.",
+        "doit_devkit_v1": "Ohne Anzeige, als feste Sonde.",
+        "doit_devkit_v1_oled": "Mit externem 0,96″-OLED (SSD1306, 128×64): SDA an GPIO21, SCL an GPIO22.",
+        "esp32dev": "Ohne Anzeige, als feste Sonde.",
+        "esp32dev_matrix": "Mit externer 8×8-WS2812B-Matrix: Datenleitung an GPIO13."
+      }
+    },
+    {
+      "id": "blink",
+      "titel": "Blink",
+      "text": "Einfacher Board-Test: LED blinkt, Text im seriellen Monitor.",
+      "danach": "Die LED auf dem Board blinkt. Boards ohne eigene LED zeigen den Test nur im seriellen Monitor.",
+      "web": true
+    },
+    {
+      "id": "webserver-ota",
+      "titel": "Webserver mit OTA",
+      "text": "Weboberfläche mit Status und LED-Schalter, Updates per WLAN.",
+      "danach": "Die Adresse des Geräts steht im seriellen Monitor.",
+      "web": false,
+      "zugangsdaten": {"WIFI_SSID": "WLAN-Name", "WIFI_PASSWORD": "WLAN-Passwort"}
+    },
+    {
+      "id": "sensor-mqtt",
+      "titel": "Sensor → MQTT",
+      "text": "BME280-Messwerte per MQTT an Home Assistant.",
+      "danach": "Die Messwerte erscheinen in Home Assistant und im seriellen Monitor.",
+      "web": false,
+      "zugangsdaten": {
+        "WIFI_SSID": "WLAN-Name",
+        "WIFI_PASSWORD": "WLAN-Passwort",
+        "MQTT_HOST": "MQTT-Server (IP oder Name)",
+        "MQTT_USER": "MQTT-Benutzer (leer = keiner)",
+        "MQTT_PASSWORD": "MQTT-Passwort (leer = keins)"
+      }
+    }
+  ]
+}
