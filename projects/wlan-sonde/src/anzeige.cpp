@@ -166,7 +166,13 @@ void anzeigeUmschalten() {
   seiteSeit = millis();
 }
 
-static void text(int zeile, const String& t) { oled.drawUTF8(0, zeile * 10 + 8, t.c_str()); }
+// Zu lange Zeilen (Hotspot-Name, IP auf dem 0,42"-OLED) in schmaler Schrift
+static void text(int zeile, const String& t) {
+  const bool schmal = oled.getUTF8Width(t.c_str()) > OLED_WIDTH;
+  if (schmal) oled.setFont(u8g2_font_4x6_tf);
+  oled.drawUTF8(0, zeile * 10 + 8, t.c_str());
+  if (schmal) oled.setFont(u8g2_font_6x10_tf);
+}
 
 // Balken über die volle Breite: -90 dBm leer, -45 dBm voll
 static void balken(int y, int h, int32_t rssi) {

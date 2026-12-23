@@ -34,7 +34,7 @@
       "display": "extern anschließbar",
       "chip": "ESP32",
       "foto": "doit-esp32-devkit-v1.jpg",
-      "envs": [["doit_devkit_v1", "esp32dev"], ["esp32dev_matrix"]]
+      "envs": [["doit_devkit_v1", "esp32dev"], ["doit_devkit_v1_oled"], ["esp32dev_matrix"]]
     },
     {
       "id": "esp32",
@@ -120,6 +120,9 @@
       "web": true,
       "hinweise": {
         "waveshare_s3_matrix": "Als Zentrale mit Gebäude-Übersicht voreingestellt.",
+        "esp32c3_oled": "Für die Begehung voreingestellt, Anzeige auf dem Display.",
+        "doit_devkit_v1": "Ohne Anzeige, als feste Sonde.",
+        "doit_devkit_v1_oled": "Mit externem 0,96″-OLED (SSD1306, 128×64): SDA an GPIO21, SCL an GPIO22.",
         "esp32dev": "Ohne Anzeige, als feste Sonde.",
         "esp32dev_matrix": "Mit externer 8×8-WS2812B-Matrix: Datenleitung an GPIO13."
       }
